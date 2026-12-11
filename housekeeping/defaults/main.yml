@@ -1,3 +1,9 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # defaults file for housekeeping
+sys_max_use: '10G'
+sys_keep_free: '10G'
+sys_max_file_size: '1G'
+sys_journal_compress: 'yes'
+sys_journal_max_retention_sec: '30day'
+sys_journal_max_file_sec: '1day'
