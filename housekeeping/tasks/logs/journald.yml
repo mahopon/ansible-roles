@@ -1,0 +1,67 @@
+---
+- name: Configure journald log rotation
+  block:
+    - name: Configure SystemMaxUse
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: SystemMaxUse
+        value: "{{ sys_max_use | default('10G') }}"
+
+    - name: Configure SystemKeepFree
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: SystemKeepFree
+        value: "{{ sys_keep_free | default('10G') }}"
+
+    - name: Configure SystemMaxFileSize
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: SystemMaxFileSize
+        value: "{{ sys_max_file_size | default('1G') }}"
+
+    - name: Configure Compress
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: Compress
+        value: "{{ sys_journal_compress | default('yes') }}"
+
+    - name: Configure MaxRetentionSec
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: MaxRetentionSec
+        value: "{{ sys_journal_max_retention_sec | default('30day') }}"
+
+    - name: Configure MaxFileSec
+      community.general.ini_file:
+        state: present
+        path: /etc/systemd/journald.conf
+        section: Journal
+        mode: '0644'
+        backup: true
+        option: MaxFileSec
+        value: "{{ sys_journal_max_file_sec | default('1day') }}"
+
+    - name: Restart systemd-journald
+      ansible.builtin.systemd_service:
+        name: systemd-journald.service
+        state: restarted
