@@ -1,6 +1,7 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# defaults file for housekeeping
+
+run_journald_log_config: false
+journald_log_config_variation: 'ini'
 sys_max_use: '10G'
 sys_keep_free: '10G'
 sys_max_file_size: '1G'

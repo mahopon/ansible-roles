@@ -1,3 +1,12 @@
-# SPDX-License-Identifier: MIT-0
 ---
-# tasks file for housekeeping
+- name: Include journald log config
+  when: run_journald_log_config | bool
+  block:
+    - name: Include ini
+      ansible.builtin.include_tasks:
+        file: logs/journald-ini.yml
+      when: journald_log_config_variation == 'ini'
+    - name: Include template
+      ansible.builtin.include_tasks:
+        file: logs/journald-template.yml
+      when: journald_log_config_variation == 'template'

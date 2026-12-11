@@ -1,38 +1,56 @@
-Role Name
-=========
+# Housekeeping
 
-A brief description of the role goes here.
+An Ansible role for configuring systemd journal rotation, retention, and compression on Linux. Both task files write to `/etc/systemd/journald.conf`, back up the existing file when it changes, and notify a handler to restart `systemd-journald.service`.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Managed hosts must run systemd with `systemd-journald.service`. Run the tasks with privileges to write the configuration and restart the service.
+- The `ini` variation requires the `community.general` collection. Install it on the Ansible controller with `ansible-galaxy collection install community.general`.
 
-Role Variables
---------------
+## Enable journald configuration
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+Journald configuration is disabled by default (`run_journald_log_config: false`). Set `run_journald_log_config: true` in inventory or in the playbook to enable it. Set `journald_log_config_variation` to one of the following values.
 
-Dependencies
-------------
+| Variation | Effect |
+| --- | --- |
+| `ini` (default) | Updates the six managed settings in the `[Journal]` section and preserves other settings. |
+| `template` | Replaces the entire configuration file with a template containing the six managed settings. Uses built-in Ansible modules. |
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+An unrecognized variation skips journald configuration.
 
-Example Playbook
-----------------
+## Role variables
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+Override these string values in inventory or in the playbook. Quote values such as `'yes'` so YAML treats them as strings.
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+| Variable | Default | journald setting | Effect |
+| --- | --- | --- | --- |
+| `sys_max_use` | `'10G'` | `SystemMaxUse` | Maximum total disk space for persistent journal files. |
+| `sys_keep_free` | `'10G'` | `SystemKeepFree` | Disk space the persistent journal aims to leave free. |
+| `sys_max_file_size` | `'1G'` | `SystemMaxFileSize` | Maximum size of an individual persistent journal file. |
+| `sys_journal_compress` | `'yes'` | `Compress` | Enables journal data compression. |
+| `sys_journal_max_retention_sec` | `'30day'` | `MaxRetentionSec` | Maximum retention time for journal entries. |
+| `sys_journal_max_file_sec` | `'1day'` | `MaxFileSec` | Maximum time span of entries in a single journal file before rotation. |
 
-License
--------
+## Example playbook
 
-BSD
+Place `housekeeping` on Ansible's role search path. This example sets the persistent journal size limit to 5 GB and retention to 14 days.
 
-Author Information
-------------------
+```yaml
+---
+- name: Configure journal rotation
+  hosts: servers
+  become: true
+  tasks:
+    - name: Update journald settings
+      ansible.builtin.import_role:
+        name: housekeeping
+      vars:
+        run_journald_log_config: true
+        journald_log_config_variation: 'ini'
+        sys_max_use: '5G'
+        sys_journal_max_retention_sec: '14day'
+```
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## License
+
+The role source files with SPDX headers specify `MIT-0`.
